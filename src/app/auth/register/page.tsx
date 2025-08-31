@@ -4,23 +4,19 @@ import { RegisterForm, registerSchema } from "@/app/lib/schemas";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner"
-import { useRouter } from "next/router";
-
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ButtonVisibility } from "@/components/ui/button-visibility";
 
 export default function Register() {
 
     const router = useRouter();
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } =
         useForm<RegisterForm>({
             resolver: zodResolver(registerSchema),
-            defaultValues: {
-                name: '',
-                username: '',
-                email: '',
-                password: '',
-                "confirm-password": ''
-            },
             shouldFocusError: true,
         });
 
@@ -122,10 +118,10 @@ export default function Register() {
                                 )}
                             </div>
 
-                            <div>
+                            <div className="relative">
                                 <label htmlFor="password">Password</label>
                                 <input
-                                    type="password"
+                                    type={showPassword ? "text" : "password"}
                                     id="password"
                                     placeholder="Password"
                                     autoComplete="new-password"
@@ -136,6 +132,9 @@ export default function Register() {
                                     aria-invalid={!!errors?.password}
                                     aria-describedby={errors?.password ? "password-error" : undefined}
                                 />
+
+                                <ButtonVisibility show={showPassword} setShow={setShowPassword} />
+
                                 {errors?.password && (
                                     <p id="password-error" className="mt-1 text-sm text-rose-600">
                                         {errors.password.message as string}
@@ -143,10 +142,10 @@ export default function Register() {
                                 )}
                             </div>
 
-                            <div>
+                            <div className="relative">
                                 <label htmlFor="confirmPassword">Confirm password</label>
                                 <input
-                                    type="password"
+                                    type={showConfirmPassword ? "text" : "password"}
                                     id="confirmPassword"
                                     placeholder="Confirm Password"
                                     autoComplete="new-password"
@@ -157,6 +156,9 @@ export default function Register() {
                                     aria-invalid={!!errors?.["confirm-password"]}
                                     aria-describedby={errors?.["confirm-password"] ? "confirm-error" : undefined}
                                 />
+
+                                <ButtonVisibility show={showConfirmPassword} setShow={setShowConfirmPassword} />
+
                                 {errors?.["confirm-password"] && (
                                     <p id="confirm-error" className="mt-1 text-sm text-rose-600">
                                         {errors["confirm-password"].message as string}
@@ -170,7 +172,7 @@ export default function Register() {
                                 className="w-full rounded-xl bg-indigo-600 text-white font-medium py-2.5 shadow-md hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
                                 disabled={isSubmitting}
                             >
-                                {isSubmitting ? "Registrando..." : "Register"}
+                                {isSubmitting ? "Loading..." : "Register"}
                             </button>
 
                         </form>
