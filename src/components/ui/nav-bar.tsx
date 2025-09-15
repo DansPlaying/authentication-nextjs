@@ -2,6 +2,8 @@ import Link from 'next/link'
 import React from 'react'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { signOut } from 'next-auth/react'
+import LogOut from './logout'
 
 async function NavBar() {
 
@@ -39,9 +41,7 @@ async function NavBar() {
                                 </Link>
                             </li>
                             <li>
-                                <Link href={"/api/auth/signout"} >
-                                    Logout
-                                </Link>
+                               <LogOut /> 
                             </li>
                         </>
                     )

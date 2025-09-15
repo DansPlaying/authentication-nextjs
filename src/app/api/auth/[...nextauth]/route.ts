@@ -1,10 +1,36 @@
-import NextAuth from "next-auth";
+import NextAuth, { SessionStrategy } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
 import db from "@/app/lib/prisma"
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import bcrypt from "bcrypt"
+import prisma from "@/app/lib/prisma";
+import Github from "next-auth/providers/github";
+
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
+const GITHUB_CLIENT_ID = process.env.GITHUB_CLIENT_ID;
+const GITHUB_CLIENTE_SECRET = process.env.GITHUB_CLIENTE_SECRET;
 
 export const authOptions = {
+    adapter: PrismaAdapter(prisma),
+    session: {
+        strategy: 'jwt' as SessionStrategy
+    },
     providers: [
+        GoogleProvider({
+            name: "google",
+            clientId: GOOGLE_CLIENT_ID ?? '',
+            clientSecret: GOOGLE_CLIENT_SECRET ?? '',
+            allowDangerousEmailAccountLinking: true,
+        }),
+        Github({
+            name: "github",
+            clientId: GITHUB_CLIENT_ID ?? '',
+            clientSecret: GITHUB_CLIENTE_SECRET ?? '',
+            allowDangerousEmailAccountLinking: true,
+            authorization: { params: { scope: "read:user user:email" } },
+        }),
         CredentialsProvider({
             name: "Credentials",
             credentials: {
@@ -20,7 +46,7 @@ export const authOptions = {
 
                 if (!userFound) return null;
 
-                const hasMatch = await bcrypt.compare(credentials?.password ?? '', userFound.password)
+                const hasMatch = await bcrypt.compare(credentials?.password ?? '', userFound.password ?? '')
 
                 if (!hasMatch) return null;
 
@@ -34,7 +60,7 @@ export const authOptions = {
         })
     ],
     pages: {
-        signIn: "/auth/login"
+        signIn: "/auth/login",
     },
 }
 

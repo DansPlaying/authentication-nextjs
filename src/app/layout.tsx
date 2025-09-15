@@ -3,6 +3,7 @@ import { Toaster } from "@/components/ui/sonner";
 import NavBar from "@/components/ui/nav-bar";
 import type { Metadata } from "next";
 import "./globals.css";
+import ProviderSession from "@/components/provider-session";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +32,9 @@ export default function RootLayout({
       >
         <main>
         <NavBar />
-          {children}
+          <ProviderSession>
+            {children}
+          </ProviderSession>
         </main>
         <Toaster />
       </body>

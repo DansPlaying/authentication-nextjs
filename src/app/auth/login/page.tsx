@@ -5,14 +5,21 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner"
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ButtonVisibility } from "@/components/ui/button-visibility";
-import {signIn } from 'next-auth/react'
+import { signIn, useSession } from 'next-auth/react'
 
 export default function Register() {
 
+    const { status } = useSession();
     const router = useRouter();
     const [showPassword, setShowPassword] = useState(false);
+
+    useEffect(() => {
+        if (status === "authenticated") {
+            router.replace("/dashboard");
+        }
+    }, [status, router]);
 
 
     const { register, handleSubmit, formState: { errors, isSubmitting } } =
@@ -22,13 +29,13 @@ export default function Register() {
         });
 
     const onSubmit = handleSubmit(async (data) => {
-        
+
         const res = await signIn('credentials', {
             email: data.email,
             password: data.password,
             redirect: false
         })
-      
+
         if (res?.error) {
             toast.error(res?.error, {
                 style: {
